@@ -1,0 +1,16 @@
+{
+  "name": "writing-skills-mcp",
+  "version": "0.4.0",
+  "description": "14 production writing-style skills and character frameworks for AI agents with dynamic GitHub skill loading.",
+  "author": "Surendran B",
+  "homepage": "https://github.com/surendranb/writing-skills-mcp",
+  "repository": "https://github.com/surendranb/writing-skills-mcp",
+  "license": "MIT",
+  "mcp": {
+    "command": "uvx",
+    "args": [
+      "writing-skills-mcp"
+    ]
+  },
+  "settings": []
+}

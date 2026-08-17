@@ -1,0 +1,31 @@
+name: Release to PyPI
+
+on:
+  release:
+    types:
+      - published
+  workflow_dispatch:
+
+jobs:
+  publish-to-pypi:
+    name: Publish to PyPI
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # PyPI trusted publishing (OIDC) — configure on pypi.org:
+      # pending publisher for project writing-skills-mcp, owner surendranb,
+      # repo writing-skills-mcp, workflow release.yml.
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Test
+        run: |
+          pipx run uv run --with pytest pytest tests/ -q
+
+      - name: Build
+        run: pipx run build
+
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1

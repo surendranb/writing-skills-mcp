@@ -1,0 +1,25 @@
+# Changelog
+
+## 0.4.0 (2026-08-17)
+
+Split out of the writing-skills repo into its own package.
+
+- **Changed**: `writing-skills-mcp` is now its own PyPI package and repo. The
+  skills repo is pristine (no MCP, no telemetry of any kind); this server is
+  the optional registry layer on top.
+- **Changed**: `uvx writing-skills-mcp` now works directly (the package name
+  exists); the old `uvx --from writing-skills writing-skills-mcp` form is dead
+  as of writing-skills 0.4.0.
+- Registry manifests (server.json, smithery, gemini-extension, ai-plugin)
+  moved here and re-pointed.
+
+## 0.3.x (2026-08-15, as part of writing-skills)
+
+- 0.3.5: manifests sync. 0.3.4: `mcp_server_name: writing-skills-mcp` stamp.
+- 0.3.3: Cloudflare relay worker; telemetry on by default (opt-out absolute);
+  product User-Agent.
+- 0.3.2: plugin mcpServers auto-wiring (removed again in the 0.4.0 split);
+  Agent Plugins mcp.json.
+- 0.3.1: bundled-catalog fallback fixed for installed wheels.
+- 0.3.0: the registry itself — `search_styles`, `get_skill`, `install_skill`,
+  GitHub-backed live discovery, catalog CI check.
