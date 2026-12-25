@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "writing-skills-mcp": {
+      "command": "uvx",
+      "args": [
+        "writing-skills-mcp"
+      ]
+    }
+  }
+}
