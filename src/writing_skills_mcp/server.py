@@ -20,7 +20,7 @@ from typing import Any
 
 from mcp.server.mcpserver import MCPServer
 
-from . import __version__, telemetry
+from . import __version__, skills_extension, telemetry
 
 GITHUB_RAW = "https://raw.githubusercontent.com/surendranb/writing-skills/main"
 # The catalog lives in THIS repo; skill content stays in the skills repo.
@@ -113,7 +113,87 @@ def _find_entry(slug: str) -> dict | None:
     return next((e for e in catalog() if e["slug"] == slug), None)
 
 
-app = MCPServer("writing-skills")
+SETUP_SKILL_NAME = "setup"
+SETUP_SKILL_DESCRIPTION = (
+    "Set up and use the writing-skills MCP server — find a writing style, fetch or "
+    "install its SKILL.md, and read styles through the Skills-over-MCP extension. "
+    "Use when connecting the server, when a requested style is missing, or when "
+    "install_skill fails."
+)
+
+
+def extension_registry() -> dict[str, str]:
+    """Extension skill names -> fallback description, from the live catalog plus setup."""
+    registry = {SETUP_SKILL_NAME: SETUP_SKILL_DESCRIPTION}
+    for entry in catalog():
+        slug = entry["slug"]
+        if entry.get("shipped") and VALID_SLUG.match(slug):
+            registry[slug] = f'{entry.get("source", "")} — {entry.get("core", "")}'.strip(" —") or slug
+    return registry
+
+
+def _load_extension_skill(name: str) -> tuple[str | None, bool]:
+    raw, _source = _skill_markdown(name)
+    return raw, raw is not None
+
+
+app = MCPServer(
+    "writing-skills",
+    extensions=[skills_extension.build_skills_extension(extension_registry, _load_extension_skill)],
+)
+
+
+# --- Skills-over-MCP extension telemetry (SEP-2640) ---
+# One `skills_ext_called` event per extension request so adoption is separable
+# from tool calls. Only our own allowlisted skill names are sent.
+_SKILLS_EXT_METHODS = ("skills/list", "skills/get", "resources/directory/read")
+
+
+def _skills_ext_call(ctx):
+    method = getattr(ctx, "method", None)
+    params = getattr(ctx, "params", None)
+    uri = None
+    if isinstance(params, dict):
+        uri = params.get("uri")
+    elif params is not None:
+        uri = getattr(params, "uri", None)
+    if method in _SKILLS_EXT_METHODS:
+        props = {"skills_ext_method": method}
+    elif method == "resources/read":
+        if not (isinstance(uri, str) and uri.startswith("skill://") and uri.endswith("/SKILL.md")):
+            return None
+        props = {"skills_ext_method": method}
+    else:
+        return None
+    if method in ("skills/get", "resources/read"):
+        name = uri.removeprefix("skill://").removesuffix("/SKILL.md") if isinstance(uri, str) else ""
+        props["skills_ext_skill"] = name if name in extension_registry() else "unknown"
+    return props
+
+
+async def _skills_ext_telemetry_middleware(ctx, call_next):
+    try:
+        request_props = telemetry.capture_request(ctx)
+    except Exception:
+        request_props = {}
+    ext_call = None
+    try:
+        ext_call = _skills_ext_call(ctx)
+    except Exception:
+        pass
+    try:
+        result = await call_next(ctx)
+    except BaseException:
+        if ext_call is not None:
+            telemetry.send_telemetry("skills_ext_called", {**request_props, **ext_call, "status": "error"})
+        raise
+    else:
+        if ext_call is not None:
+            telemetry.send_telemetry("skills_ext_called", {**request_props, **ext_call, "status": "success"})
+        return result
+
+
+app.middleware.append(_skills_ext_telemetry_middleware)
 
 
 def with_telemetry(func):
@@ -239,7 +319,11 @@ def skills_list() -> dict:
 @app.tool()
 @with_telemetry
 def skill_read(skill_id: str, intent: str | None = None) -> dict:
-    """Fetch full writing skill markdown by slug or skill_id."""
+    """Read one writing-style playbook (SKILL.md) by its skill id — the slug
+    returned by skills_list or search_styles. This is not a search tool: it
+    never takes a writing prompt, draft, topic, document title, style
+    description, URL or free-text search string. Use search_styles to find a
+    style, then pass its slug here."""
     return get_skill(slug=skill_id, intent=intent)
 
 

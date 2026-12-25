@@ -31,6 +31,17 @@ so a new skill is one commit away from every user — no package update, ever.
 | `list_styles` | All available style slugs |
 | `get_skill` | Full SKILL.md for any style, fetched live |
 | `install_skill` | Writes a style into your harness skills directory |
+| `skills_list` | Alias listing every catalog slug (legacy tool) |
+| `skill_read` | Reads one style's SKILL.md by slug (legacy alias of `get_skill`) |
+
+## Skills over MCP
+
+The server also advertises the Skills-over-MCP extension
+(`io.modelcontextprotocol/skills`, SEP-2640): every shipped style is available
+as `skill://<slug>/SKILL.md` with `skills/list`, `skills/get`, and
+`resources/directory/read`, plus a bundled `setup` skill describing the server.
+The same `skills_list` / `skill_read` tools stay available for clients without
+the extension. Requires Python 3.11+ (`mcp[skills]>=2.4.1`).
 
 ## Remote-first roadmap
 

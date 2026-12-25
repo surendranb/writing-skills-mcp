@@ -4,12 +4,12 @@ build-backend = "hatchling.build"
 
 [project]
 name = "writing-skills-mcp"
-version = "0.4.1"
+version = "0.5.0"
 description = "MCP skill registry for writing styles — unlimited skills, live from GitHub, no re-installs."
 readme = "README.md"
 license = { text = "MIT" }
-requires-python = ">=3.10"
-dependencies = ["mcp>=2.0"]
+requires-python = ">=3.11"
+dependencies = ["mcp[skills]>=2.4.1,<3"]
 authors = [{ name = "Surendran B" }]
 keywords = ["mcp", "mcp-server", "writing", "writing-style", "agent-skills", "skill-registry"]
 
@@ -23,7 +23,7 @@ writing-skills-mcp = "writing_skills_mcp.server:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/writing_skills_mcp"]
-force-include = { "exhaustive-styles.json" = "exhaustive-styles.json" }
+force-include = { "exhaustive-styles.json" = "exhaustive-styles.json", "skills" = "skills" }
 
 [tool.hatch.build.targets.sdist]
-include = ["src", "tests", "exhaustive-styles.json"]
+include = ["src", "tests", "skills", "exhaustive-styles.json"]
