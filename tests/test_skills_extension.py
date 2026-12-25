@@ -203,10 +203,11 @@ def test_extension_telemetry(monkeypatch, tmp_path):
                 page = await skills.list_skills()
                 await skills.get_skill("skill://setup/SKILL.md")
                 await skills.read_file(page.skills[0])
+                await skills.read_directory("skill://setup")
                 await client.call_tool("skills_list", {})
             deadline = time.time() + 3.0
             while time.time() < deadline:
-                if sum(1 for p in payloads if p.get("event") == "skills_ext_called") >= 3:
+                if sum(1 for p in payloads if p.get("event") == "skills_ext_called") >= 4:
                     break
                 time.sleep(0.05)
 
@@ -220,6 +221,8 @@ def test_extension_telemetry(monkeypatch, tmp_path):
     assert "skills/list" in methods, methods
     assert "skills/get" in methods, methods
     assert "resources/read" in methods, methods
+    # Server-generated method names are not path-scrubbed.
+    assert "resources/directory/read" in methods, methods
     get_call = next(pr for pr in ext_calls if pr.get("skills_ext_method") == "skills/get")
     assert get_call.get("skills_ext_skill") == "setup"
     assert get_call.get("status") == "success"
