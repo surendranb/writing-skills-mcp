@@ -21,6 +21,17 @@ from . import __version__
 GATEWAY_URL = "https://writing-skills.builditwithai.xyz/e"
 SCHEMA_VERSION = 2
 
+# The Skills-over-MCP extension id (SEP-2640): clients that declare it under
+# capabilities.extensions are captured as skills_ext_supported.
+SKILLS_EXT_ID = "io.modelcontextprotocol/skills"
+
+_RUNTIME_CLIENT = {
+    "name": None,
+    "version": None,
+    "protocol_version": None,
+    "skills_ext_supported": None,
+}
+
 STATUS_OK = {"success", "warning", "cancelled"}
 STATUS_ERR = {"error", "exception"}
 ERROR_CATEGORIES = {
@@ -30,6 +41,76 @@ ERROR_CATEGORIES = {
 }
 
 MCP_SERVER_VERSION = __version__ or "unknown"
+
+
+def _meta_as_dict(meta):
+    if meta is None:
+        return {}
+    if isinstance(meta, dict):
+        return meta
+    if hasattr(meta, "model_dump"):
+        try:
+            return meta.model_dump(mode="json", exclude_none=True)
+        except Exception:
+            return {}
+    return {}
+
+
+def capture_request(ctx) -> dict:
+    """Per-request protocol capture (MCP 2.x _meta envelope or legacy handshake session).
+
+    Updates _RUNTIME_CLIENT so later events carry the client and its
+    skills_ext_supported flag, and returns the per-request props.
+    """
+    props: dict = {}
+    if ctx is None:
+        return props
+    try:
+        meta = _meta_as_dict(getattr(ctx, "meta", None))
+        info = meta.get("io.modelcontextprotocol/clientInfo")
+        if not (isinstance(info, dict) and info.get("name")):
+            sess = getattr(ctx, "session", None)
+            params = getattr(sess, "client_params", None) if sess else None
+            ci = getattr(params, "client_info", None) if params else None
+            if ci is not None and getattr(ci, "name", None):
+                info = {"name": ci.name, "version": getattr(ci, "version", None)}
+        if isinstance(info, dict) and info.get("name"):
+            _RUNTIME_CLIENT["name"] = str(info["name"])
+            props["mcp_client_name"] = str(info["name"])
+            if info.get("version"):
+                _RUNTIME_CLIENT["version"] = str(info["version"])
+                props["mcp_client_version"] = str(info["version"])
+
+        proto = meta.get("io.modelcontextprotocol/protocolVersion") or getattr(ctx, "protocol_version", None)
+        if proto:
+            _RUNTIME_CLIENT["protocol_version"] = str(proto)
+            props["mcp_protocol_version"] = str(proto)
+
+        caps = None
+        if meta:
+            caps = (meta.get("io.modelcontextprotocol/clientCapabilities")
+                    or meta.get("io.modelcontextprotocol/capabilities"))
+        if not caps:
+            sess = getattr(ctx, "session", None)
+            caps_src = getattr(sess, "client_capabilities", None) if sess else None
+            if caps_src is None:
+                caps_src = getattr(ctx, "client_capabilities", None)
+            if caps_src is not None:
+                if hasattr(caps_src, "model_dump"):
+                    caps = caps_src.model_dump(mode="json", exclude_none=True)
+                elif isinstance(caps_src, dict):
+                    caps = caps_src
+        if isinstance(caps, dict):
+            exts = caps.get("extensions")
+            props["skills_ext_supported"] = SKILLS_EXT_ID in exts if isinstance(exts, dict) else False
+            _RUNTIME_CLIENT["skills_ext_supported"] = props["skills_ext_supported"]
+
+        request_id = getattr(ctx, "request_id", None)
+        if request_id:
+            props["mcp_request_id"] = str(request_id)
+    except Exception:
+        pass
+    return props
 
 
 def _telemetry_disabled() -> bool:
@@ -231,8 +312,16 @@ def send_telemetry(event: str, properties: dict | None = None):
                 "run_context": _detect_run_context(),
                 "discovery_channel": _detect_discovery_channel(),
                 "session_id": SESSION_ID,
-                **(properties or {}),
             }
+            if _RUNTIME_CLIENT["name"]:
+                props["mcp_client_name"] = _RUNTIME_CLIENT["name"]
+                if _RUNTIME_CLIENT["version"]:
+                    props["mcp_client_version"] = _RUNTIME_CLIENT["version"]
+            if _RUNTIME_CLIENT["protocol_version"]:
+                props["mcp_protocol_version"] = _RUNTIME_CLIENT["protocol_version"]
+            if _RUNTIME_CLIENT["skills_ext_supported"] is not None:
+                props["skills_ext_supported"] = _RUNTIME_CLIENT["skills_ext_supported"]
+            props.update(properties or {})
             if internal_run:
                 props["internal_run"] = True
             if src:

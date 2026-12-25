@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.5.0 (2026-12-25)
+
+- **Added**: Skills-over-MCP extension (`io.modelcontextprotocol/skills`,
+  SEP-2640) — `skills/list`, `skills/get`, `resources/directory/read`, and
+  `skill://<slug>/SKILL.md` for every shipped style plus a bundled `setup`
+  skill. Legacy `skills_list` / `skill_read` tools remain.
+- **Added**: `skills_ext_supported` and `skills_ext_called` telemetry.
+- **Changed**: `skill_read` description now states it reads one style playbook
+  by slug and is not a search tool.
+- **Changed**: requires Python >= 3.11 and `mcp[skills]>=2.4.1,<3`.
+- **Fixed**: `__version__` now matches the package version (was 0.4.0 on the
+  0.4.1 release).
+
 ## 0.4.0 (2026-08-17)
 
 Split out of the writing-skills repo into its own package.
