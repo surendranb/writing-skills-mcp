@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "writing-skills-mcp"
-version = "0.4.0"
+version = "0.4.1"
 description = "MCP skill registry for writing styles — unlimited skills, live from GitHub, no re-installs."
 readme = "README.md"
 license = { text = "MIT" }

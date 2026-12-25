@@ -1,6 +1,6 @@
 {
   "name": "writing-skills-mcp",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Writing-style skills and character frameworks for AI agents, loaded dynamically from GitHub.",
   "author": {
     "name": "Surendran B",

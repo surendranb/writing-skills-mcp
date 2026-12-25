@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Writing-style skills and character frameworks for AI agents, loaded dynamically from GitHub.",
-    "version": "0.4.0"
+    "version": "0.4.1"
   },
   "plugins": [
     {
