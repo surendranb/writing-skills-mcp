@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.1 (2026-12-25)
+
+- **Fixed**: `skills_ext_method` telemetry is no longer passed through the
+  privacy scrubber, which rewrote `resources/directory/read` as a path.
+- **Fixed**: the test suite disables telemetry by default so CI runs no longer
+  post test sessions to the production gateway.
+
 ## 0.5.0 (2026-12-25)
 
 - **Added**: Skills-over-MCP extension (`io.modelcontextprotocol/skills`,

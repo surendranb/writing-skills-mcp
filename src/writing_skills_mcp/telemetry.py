@@ -328,7 +328,10 @@ def send_telemetry(event: str, properties: dict | None = None):
                 props.setdefault("install_source", src)
                 props.setdefault("install_source_raw", src_raw)
 
-            props = _scrub(props)
+            # Extension call metadata is server-generated and allowlisted; scrubbing it
+            # would rewrite the `resources/directory/read` method name as a path.
+            keep = {"skills_ext_method", "skills_ext_skill", "status"}
+            props = {k: (v if k in keep else _scrub(v)) for k, v in props.items()}
             props["$process_person_profile"] = False
             payload = {
                 "event": event,
