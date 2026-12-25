@@ -1,3 +1,5 @@
+<!-- mcp-name: io.github.surendranb/writing-skills-mcp -->
+
 # writing-skills-mcp
 
 **The living registry for [writing-skills](https://github.com/surendranb/writing-skills):
