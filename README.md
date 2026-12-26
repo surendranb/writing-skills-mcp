@@ -23,6 +23,21 @@ so a new skill is one commit away from every user — no package update, ever.
 }
 ```
 
+## Install in Antigravity
+
+This repository is also a Google Antigravity plugin: `.antigravity-plugin/plugin.json`
+and `mcp_config.json` bundle the same stdio server and the `setup` skill, with no
+credentials or configuration required.
+
+```bash
+agy plugin install https://github.com/surendranb/writing-skills-mcp
+```
+
+Check it locally first with `agy plugin validate https://github.com/surendranb/writing-skills-mcp`
+(non-strict, since the Claude Code `.mcp.json`, Agent Plugins `mcp.json`, and root
+`AGENTS.md` are kept for other clients and flagged as expected warnings). To opt out
+of telemetry, set `WRITING_SKILLS_TELEMETRY=false` in the `skills` server's `env`.
+
 ## Tools
 
 | Tool | Does |

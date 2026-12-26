@@ -1,0 +1,29 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "writing-skills-mcp",
+  "displayName": "Writing Skills",
+  "version": "0.5.1",
+  "description": "Writing-style skills and character frameworks for AI agents, loaded live from GitHub: search, read, and install 14 writing playbooks.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Find a writing style for plain-language release notes",
+    "Load the Yoda style and rewrite this paragraph in its voice",
+    "List every available writing-style skill"
+  ],
+  "author": {
+    "name": "Surendran B",
+    "url": "https://github.com/surendranb"
+  },
+  "homepage": "https://github.com/surendranb/writing-skills-mcp",
+  "repository": "https://github.com/surendranb/writing-skills-mcp",
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "writing",
+    "writing-style",
+    "agent-skills",
+    "skills"
+  ]
+}
