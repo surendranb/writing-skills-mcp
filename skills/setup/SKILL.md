@@ -23,8 +23,10 @@ each style's `SKILL.md`; the bundled copy is the offline fallback.
 
 ## Workflow
 
-1. Call `search_styles` with the user's need (for example `"plain language
-   release notes"` or `"Yoda"`).
+1. If the client advertises the Skills-over-MCP extension
+   (`io.modelcontextprotocol/skills`), call `skills/list` and read the chosen
+   style as `skill://<slug>/SKILL.md`. Otherwise call `search_styles` with the
+   user's need (for example `"plain language release notes"` or `"Yoda"`).
 2. If a result is catalog-only (`shipped: false`), use its `core` rule as
    guidance and say the full skill is not shipped yet.
 3. For a shipped style, follow the returned slug with `get_skill` (or

@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.5.2 (2026-12-26)
+
+- **Changed**: server instructions and tool descriptions now direct clients
+  that advertise `io.modelcontextprotocol/skills` to `skills/list` and
+  `skill://<name>/SKILL.md`; `search_styles`, `skills_list`, and `skill_read`
+  are described as the fallback for clients without the extension.
+- **Performance**: the assembled Skills extension catalog is cached with a
+  five-minute TTL so repeated `skills/list` and `skills/get` calls skip the
+  loader; skills fetch concurrently (up to 8 workers) with the bundled
+  `skills/` directory as the offline fallback.
+- **Tests**: cache TTL, concurrent fetch, single-loader sharing between the
+  extension and legacy tools, and the canonical `skills/<name>/SKILL.md`
+  layout.
+
 ## 0.5.1 (2026-12-25)
 
 - **Fixed**: `skills_ext_method` telemetry is no longer passed through the

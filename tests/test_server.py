@@ -38,6 +38,7 @@ SKILL_MD = "---\nname: plain-language\n---\n\n## The core rule\nWrite plainly.\n
 class FakeCatalog(unittest.TestCase):
     def setUp(self):
         server._cache.clear()
+        server.catalog_cache.clear()
         self.dir = tempfile.TemporaryDirectory()
         root = Path(self.dir.name)
         (root / "skills" / "plain-language").mkdir(parents=True)
@@ -59,6 +60,8 @@ class FakeCatalog(unittest.TestCase):
     def tearDown(self):
         server.BUNDLE_ROOT = self.old_bundle
         server.fetch = self.old_fetch
+        server._cache.clear()
+        server.catalog_cache.clear()
         self.dir.cleanup()
 
     def test_search_ranks_shipped_first(self):
