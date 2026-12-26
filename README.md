@@ -55,8 +55,12 @@ The server also advertises the Skills-over-MCP extension
 (`io.modelcontextprotocol/skills`, SEP-2640): every shipped style is available
 as `skill://<slug>/SKILL.md` with `skills/list`, `skills/get`, and
 `resources/directory/read`, plus a bundled `setup` skill describing the server.
-The same `skills_list` / `skill_read` tools stay available for clients without
-the extension. Requires Python 3.11+ (`mcp[skills]>=2.4.1`).
+The server instructions tell clients that advertise the extension to use it
+first (`skills/list` → read `skill://<slug>/SKILL.md`); the `search_styles` /
+`skills_list` / `skill_read` tools are the fallback for clients without it.
+Skill content is fetched concurrently from GitHub, and the assembled catalog is
+cached for five minutes, with the bundled `skills/` directory as the offline
+fallback. Requires Python 3.11+ (`mcp[skills]>=2.4.1`).
 
 ## Remote-first roadmap
 

@@ -13,11 +13,15 @@ from __future__ import annotations
 
 import json
 import re
+import time
 from collections.abc import Callable, Mapping
 from concurrent.futures import ThreadPoolExecutor
 
 from mcp.extensions.skills.catalog import SkillCatalog
 from mcp.extensions.skills.server import Skills
+
+CATALOG_TTL = 300.0
+MAX_FETCH_WORKERS = 8
 
 _FRONTMATTER_RE = re.compile(r"\A---\r?\n(.*?)\r?\n---[ \t]*(?:\r?\n|\Z)", re.DOTALL)
 _DESCRIPTION_RE = re.compile(r"^description:[ \t]*(.+?)\s*$", re.MULTILINE)
@@ -90,7 +94,7 @@ def build_catalog(
             raw = None
         return name, fallback, raw
 
-    with ThreadPoolExecutor(max_workers=min(8, len(items))) as pool:
+    with ThreadPoolExecutor(max_workers=min(MAX_FETCH_WORKERS, len(items))) as pool:
         loaded = list(pool.map(load, items))
 
     files: dict[str, str] = {}
@@ -102,13 +106,50 @@ def build_catalog(
     return SkillCatalog(files)
 
 
+class CatalogCache:
+    """TTL cache over the assembled SkillCatalog.
+
+    Repeated skills/list and skills/get calls reuse the catalog instead of
+    re-running the loader for every registry entry.
+    """
+
+    def __init__(
+        self,
+        registry: Registry,
+        loader: Callable[[str], tuple[str | None, bool]],
+        *,
+        ttl: float = CATALOG_TTL,
+        clock: Callable[[], float] | None = None,
+    ) -> None:
+        self._registry = registry
+        self._loader = loader
+        self._ttl = ttl
+        self._clock = clock or time.monotonic
+        self._catalog: SkillCatalog | None = None
+        self._built_at = 0.0
+
+    def get(self) -> SkillCatalog:
+        now = self._clock()
+        if self._catalog is None or now - self._built_at >= self._ttl:
+            self._catalog = build_catalog(self._registry, self._loader)
+            self._built_at = now
+        return self._catalog
+
+    def clear(self) -> None:
+        self._catalog = None
+        self._built_at = 0.0
+
+
 def build_skills_extension(
     registry: Registry,
     loader: Callable[[str], tuple[str | None, bool]],
+    *,
+    cache: CatalogCache | None = None,
 ) -> Skills:
-    """The Skills extension provider, reading the registry on every request."""
+    """The Skills extension provider, caching the assembled catalog with a TTL."""
+    cached = cache or CatalogCache(registry, loader)
 
     async def _get_catalog(_ctx) -> SkillCatalog:
-        return build_catalog(registry, loader)
+        return cached.get()
 
     return Skills(get_catalog=_get_catalog)

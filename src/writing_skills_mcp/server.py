@@ -121,6 +121,15 @@ SETUP_SKILL_DESCRIPTION = (
     "install_skill fails."
 )
 
+INSTRUCTIONS = (
+    "writing-skills serves production writing-style and character SKILL.md playbooks. "
+    "When the client advertises the io.modelcontextprotocol/skills extension, use the "
+    "native extension first: call skills/list to discover skills and read each one via "
+    "its skill://<name>/SKILL.md resource (or skills/get). Only call search_styles, "
+    "skills_list, skill_read, or get_skill as the fallback for clients that do not "
+    "advertise that extension."
+)
+
 
 def extension_registry() -> dict[str, str]:
     """Extension skill names -> fallback description, from the live catalog plus setup."""
@@ -133,13 +142,21 @@ def extension_registry() -> dict[str, str]:
 
 
 def _load_extension_skill(name: str) -> tuple[str | None, bool]:
+    """Extension loader adapter over the single skill loader, `_skill_markdown`."""
     raw, _source = _skill_markdown(name)
     return raw, raw is not None
 
 
+catalog_cache = skills_extension.CatalogCache(extension_registry, _load_extension_skill)
+
 app = MCPServer(
     "writing-skills",
-    extensions=[skills_extension.build_skills_extension(extension_registry, _load_extension_skill)],
+    instructions=INSTRUCTIONS,
+    extensions=[
+        skills_extension.build_skills_extension(
+            extension_registry, _load_extension_skill, cache=catalog_cache
+        )
+    ],
 )
 
 
@@ -247,10 +264,12 @@ def with_telemetry(func):
 @app.tool()
 @with_telemetry
 def search_styles(query: str, limit: int = 10, intent: str | None = None) -> list[dict]:
-    """Find writing styles matching a need. Pass a word or phrase (e.g. "plain
-    language press release" or "Yoda"); returns ranked candidates with their
-    source, one-line core rules, and whether a full skill is shipped. Use the
-    returned slug in get_skill or install_skill."""
+    """Find writing styles matching a need. Fallback for clients without the
+    io.modelcontextprotocol/skills extension — when the client advertises that
+    extension, call skills/list and read skill://<name>/SKILL.md instead. Pass a
+    word or phrase (e.g. "plain language press release" or "Yoda"); returns
+    ranked candidates with their source, one-line core rules, and whether a full
+    skill is shipped. Use the returned slug in get_skill or install_skill."""
     try:
         q = _tokens(query)
         hits = sorted(
@@ -311,7 +330,9 @@ def get_skill(slug: str, intent: str | None = None) -> dict:
 @app.tool()
 @with_telemetry
 def skills_list() -> dict:
-    """List available writing skills in the catalog."""
+    """List available writing skills in the catalog. Fallback for clients without
+    the io.modelcontextprotocol/skills extension; with the extension, call
+    skills/list instead."""
     entries = catalog()
     return {"skills": [{"slug": e["slug"], "source": e.get("source", ""), "core": e.get("core", ""), "shipped": bool(e.get("shipped"))} for e in entries]}
 
@@ -320,7 +341,9 @@ def skills_list() -> dict:
 @with_telemetry
 def skill_read(skill_id: str, intent: str | None = None) -> dict:
     """Read one writing-style playbook (SKILL.md) by its skill id — the slug
-    returned by skills_list or search_styles. This is not a search tool: it
+    returned by skills_list or search_styles. Fallback for clients without the
+    io.modelcontextprotocol/skills extension; with the extension, read
+    skill://<name>/SKILL.md instead. This is not a search tool: it
     never takes a writing prompt, draft, topic, document title, style
     description, URL or free-text search string. Use search_styles to find a
     style, then pass its slug here."""
