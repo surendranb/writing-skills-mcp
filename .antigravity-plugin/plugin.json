@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "writing-skills-mcp",
   "displayName": "Writing Skills",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "Writing-style skills and character frameworks for AI agents, loaded live from GitHub: search, read, and install 14 writing playbooks.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
