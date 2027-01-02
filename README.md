@@ -40,14 +40,15 @@ of telemetry, set `WRITING_SKILLS_TELEMETRY=false` in the `skills` server's `env
 
 ## Tools
 
+These are the fallback tools for clients that do not advertise the Skills-over-MCP extension.
+
 | Tool | Does |
 | :--- | :--- |
 | `search_styles` | Ranked match over the full style catalog |
-| `list_styles` | All available style slugs |
-| `get_skill` | Full SKILL.md for any style, fetched live |
-| `install_skill` | Writes a style into your harness skills directory |
-| `skills_list` | Alias listing every catalog slug (legacy tool) |
-| `skill_read` | Reads one style's SKILL.md by slug (legacy alias of `get_skill`) |
+| `skills_list` | Lists every catalog style with source, core rule, and shipped flag |
+| `get_skill` | Full SKILL.md for a shipped style by `slug`, fetched live |
+| `skill_read` | Reads one style's SKILL.md by `skill_id` (delegates to `get_skill`) |
+| `install_skill` | Writes `<slug>/SKILL.md` into a harness skills directory |
 
 ## Skills over MCP
 

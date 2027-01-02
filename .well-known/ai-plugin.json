@@ -3,7 +3,7 @@
   "name_for_human": "Writing Skills for AI Agents",
   "name_for_model": "writing_style_skills",
   "description_for_human": "14 production writing-style skills and character frameworks for AI agents with dynamic GitHub skill loading.",
-  "description_for_model": "Writing Skills for AI Agents: 14 production writing-style skills and character frameworks for AI agents with dynamic GitHub skill loading. Tools available: search_styles, get_skill, install_skill, list_styles, skill_read, skills_list",
+  "description_for_model": "Writing Skills for AI Agents: 14 production writing-style skills and character frameworks for AI agents with dynamic GitHub skill loading. Tools available: search_styles, skills_list, get_skill, skill_read, install_skill; Skills-over-MCP extension (io.modelcontextprotocol/skills): skills/list, skills/get, skill://<slug>/SKILL.md",
   "auth": {
     "type": "none"
   },

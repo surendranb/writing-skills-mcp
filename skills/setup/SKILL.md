@@ -13,8 +13,8 @@ each style's `SKILL.md`; the bundled copy is the offline fallback.
 
 - `search_styles(query)` — rank styles matching a need; returns slugs plus a
   one-line core rule and a `shipped` flag.
-- `list_styles()` / `skills_list()` — every catalog slug with its source, core
-  rule, and whether a full skill is shipped.
+- `skills_list()` — every catalog slug with its source, core rule, and whether
+  a full skill is shipped.
 - `get_skill(slug)` / `skill_read(skill_id)` — the full `SKILL.md` for a shipped
   style. `skill_read` takes a slug from `skills_list`, never a draft, topic, or
   search phrase.
